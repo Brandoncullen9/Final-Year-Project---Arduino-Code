@@ -1,0 +1,51 @@
+const int LDR_PIN = A0;     
+const int MOTOR_PIN = 9;   // Assign pins for motor and LDR
+
+int motorSpeed = 50;        // Motor speed (0–255)  (Keep above 45)
+int motorState = 1;          // 0 = OFF, 1 = ON
+
+bool loggingMode = true;   // true = Record time + voltage only
+                                              // false = Full info
+
+void setup() {       
+  Serial.begin(115200);      // Set high baud rate
+  pinMode(MOTOR_PIN, OUTPUT);
+
+}
+
+void loop() {         
+  
+  int ldrValue = analogRead(LDR_PIN);     // Read LDR value as 0–1023
+  float ldrVoltage = ldrValue * (5.0 / 1023.0);    // Convert to volts (0 V-5 V)
+
+  float timeSeconds = millis() / 1000.0;   // Converts time to seconds
+
+  if (motorState == 1) {
+    analogWrite(MOTOR_PIN, motorSpeed);     
+  } else {
+    analogWrite(MOTOR_PIN, 0);         // Control motor speed and state
+  }
+
+  // LOGGING MODE 
+
+  if (loggingMode) {
+
+    // Format: Time(s),Voltage(V)
+    Serial.print(timeSeconds, 3);
+    Serial.print(",");
+    Serial.println(ldrVoltage, 3);     // If in logging mode print only time and voltage
+
+  } 
+  else {            // Else print all info
+
+    Serial.print(" Voltage: ");
+    Serial.print(ldrVoltage, 2);
+    Serial.print(" Motor: ");
+    Serial.print(motorState == 1 ? "ON" : "OFF");
+    Serial.print("Speed: ");
+    Serial.println(motorSpeed);
+
+  }
+
+  delay(1);     // Short delay for most data and best light curves
+}
